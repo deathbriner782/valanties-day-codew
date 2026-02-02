@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Georgia", serif;
+  background: radial-gradient(circle at top, #ffb6c1, #ff5f7e);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  text-align: center;
+}
+
+/* Floating hearts & flowers */
+.floating {
+  position: absolute;
+  animation: floatUp 10s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+}
+
+.section {
+  max-width: 650px;
+  font-size: 18px;
+  line-height: 1.6;
+  padding: 20px;
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+/* Buttons */
+.buttons {
+  position: relative;
+  width: 320px;
+  height: 200px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  cursor: pointer;
+  position: absolute;
+}
+
+#yes {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  background: #ff2e63;
+  color: white;
+}
+
+#no {
+  top: 20px;
+  left: 20px;
+  background: #555;
+  color: white;
+}
+
+/* Images */
+.monster {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  width: 70px;
+}
+
+.dog {
+  position: fixed;
+  bottom: 15px;
+  left: 15px;
+  width: 90px;
+  transition: left 0.35s ease, top 0.35s ease;
+  pointer-events: none;
+}
+
+/* Fireworks canvas */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<img class="monster" src="https://upload.wikimedia.org/wikipedia/commons/5/56/Monster_Energy_can.png">
+<img class="dog" id="dog" src="https://upload.wikimedia.org/wikipedia/commons/6/6e/Golde33443.jpg">
+
+<!-- POEM SECTIONS -->
+<div class="section active" id="part1">
+I don’t know how you do it,<br>
+but every time I talk to you, I feel seen.<br>
+Even on normal days, you make them lighter.
+</div>
+
+<div class="section" id="part2">
+You make me laugh when I need it most.<br>
+You deal with my jealousy, my dumb jokes,<br>
+and somehow you always know when I’m struggling.
+</div>
+
+<div class="section" id="part3">
+Being far apart isn’t easy…<br>
+but you still make it feel easier.<br><br>
+If we’re giving anything another chance,<br>
+I hope it’s us.
+</div>
+
+<div class="section" id="part4">
+So I’ll just ask you honestly…<br><br>
+<strong>Will you be my Valentine? ❤️</strong>
+</div>
+
+<div class="buttons" id="buttons">
+  <button id="yes">Yes 💖</button>
+  <button id="no">No 🙃</button>
+</div>
+
+<script>
+/* Floating hearts & flowers */
+const symbols = ["❤️","🌸","🌹","💐"];
+for (let i = 0; i < 40; i++) {
+  const el = document.createElement("div");
+  el.className = "floating";
+  el.innerHTML = symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.animationDelay = Math.random() * 10 + "s";
+  el.style.fontSize = 18 + Math.random() * 20 + "px";
+  document.body.appendChild(el);
+}
+
+/* Section progression */
+let current = 1;
+setInterval(() => {
+  if (current < 4) {
+    document.getElementById("part" + current).classList.remove("active");
+    current++;
+    document.getElementById("part" + current).classList.add("active");
+  }
+}, 3500);
+
+/* No button + dog */
+const noButton = document.getElementById("no");
+const dog = document.getElementById("dog");
+const container = document.querySelector(".buttons");
+
+function moveNo() {
+  const x = Math.random() * (container.clientWidth - noButton.offsetWidth);
+  const y = Math.random() * (container.clientHeight - noButton.offsetHeight);
+  noButton.style.left = x + "px";
+  noButton.style.top = y + "px";
+
+  const rect = noButton.getBoundingClientRect();
+  dog.style.left = rect.left - 40 + "px";
+  dog.style.top = rect.top + "px";
+}
+
+noButton.addEventListener("mouseover", moveNo);
+noButton.addEventListener("click", moveNo);
+
+/* REAL FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const colors = ["#ff4d4d","#ffd93d","#4d79ff","#b84dff","#ff6ec7"];
+
+let particles = [];
+
+function createFirework() {
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * 0.6;
+  const color = colors[Math.floor(Math.random()*colors.length)];
+
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x,
+      y,
+      angle: Math.random() * Math.PI * 2,
+      speed: Math.random() * 5 + 2,
+      radius: Math.random() * 2 + 1,
+      alpha: 1,
+      color
+    });
+  }
+}
+
+function animateFireworks() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i) => {
+    p.x += Math.cos(p.angle) * p.speed;
+    p.y += Math.sin(p.angle) * p.speed + 0.6;
+    p.alpha -= 0.015;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${hexToRgb(p.color)},${p.alpha})`;
+    ctx.fill();
+
+    if (p.alpha <= 0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animateFireworks);
+}
+
+function hexToRgb(hex) {
+  const bigint = parseInt(hex.replace("#",""),16);
+  return `${(bigint>>16)&255},${(bigint>>8)&255},${bigint&255}`;
+}
+
+animateFireworks();
+
+/* YES click */
+document.getElementById("yes").addEventListener("click", () => {
+  document.getElementById("buttons").style.display = "none";
+  document.getElementById("part4").innerHTML =
+    "I still choose and love you, Eva ❤️";
+
+  const interval = setInterval(createFirework, 600);
+  setTimeout(() => clearInterval(interval), 8000);
+});
+</script>
+
+</body>
+</html>
+
+<body>
+    
+</body>
+</html>
